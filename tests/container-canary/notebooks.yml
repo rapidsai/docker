@@ -1,10 +1,9 @@
-# Copyright (c) 2025-2026, NVIDIA CORPORATION.
+# Copyright (c) 2025-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 apiVersion: container-canary.nvidia.com/v1
 kind: Validator
 name: rapids-notebooks
 description: |
-  Tests characteristics that any RAPIDS images shipping Jupyter
-  are expected to have.
+  Tests characteristics that NVIDIA CUDA-X Data Science images shipping Jupyter are expected to have.
 documentation: https://github.com/rapidsai/docker
 checks:
   - name: env-dask-cuda

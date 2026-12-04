@@ -1,9 +1,9 @@
-# Copyright (c) 2025-2026, NVIDIA CORPORATION.
+# Copyright (c) 2025-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 apiVersion: container-canary.nvidia.com/v1
 kind: Validator
 name: rapids-base
 description: |
-  Tests characteristics that the general-purpose RAPIDS images expected to have.
+  Tests characteristics that the general-purpose NVIDIA CUDA-X Data Science images are expected to have.
 documentation: https://github.com/rapidsai/docker
 # This command just ensures the container stays up long enough for
 # all checks to complete.
@@ -81,8 +81,6 @@ checks:
         command:
           - git
           - --version
-  # some use-cases with these images expect 'git' to be present,
-  # e.g. to clone repos in startup scripts
   - name: tool-rapids-cli
     description: rapids doctor should work
     probe:
@@ -101,13 +99,13 @@ checks:
           - wget
           - --version
   - name: user-is-rapids
-    description: Default user is rapids (uid=1001)
+    description: Default user is rapids (uid=1001, gid=1001)
     probe:
       exec:
         command:
           - /bin/sh
           - -c
-          - 'id | grep -E "^uid=1001\(rapids\)" > /dev/null'
+          - 'id | grep -E "^uid=1001\(rapids\) gid=1001\(conda\)" > /dev/null'
   - name: home-directory
     description: $HOME is "/home/rapids"
     probe:
