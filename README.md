@@ -1,6 +1,6 @@
 # `rapidsai/docker`
 
-This repository contains the end-user docker images for [RAPIDS](https://rapids.ai).
+This repository contains the end-user Docker images for [NVIDIA CUDA-X libraries for data science](https://docs.nvidia.com/datascience/).
 
 ## Image types
 
@@ -10,22 +10,22 @@ There are two image types: `base` ([`rapidsai/base`](https://hub.docker.com/r/ra
 
 This image can be found here: https://hub.docker.com/r/rapidsai/base
 
-It contains the basic installation of RAPIDS. By default it starts an `ipython` REPL.
+It contains the core NVIDIA CUDA-X data science libraries. By default it starts an `ipython` REPL.
 
 ### Notebooks image
 
 This image can be found here: https://hub.docker.com/r/rapidsai/notebooks
 
-It extends the `base` images to include RAPIDS notebooks and a [`jupyterlab` server](https://jupyter.org/) which starts automatically.
+It extends the `base` images to include example notebooks and a [`jupyterlab` server](https://jupyter.org/) which starts automatically.
 
 ## Image tags
 
-Tags for both `base` and `notebooks` images take the form of `${RAPIDS_VER}-cuda${CUDA_VER}`.
+Tags for both `base` and `notebooks` images take the form of `${RAPIDS_VER}-cuda${CUDA_MAJOR_VER}`.
 
 **Note on CUDA versioning**:
-- **RAPIDS 25.12 and later**: CUDA version tags are major-only (e.g., `cuda12`, `cuda13`).
-- **RAPIDS 25.10**: Both major.minor version tags (e.g., `cuda12.9`, `cuda13.0`) and major version tags (e.g., `cuda12`, `cuda13`). The major version tags are created by retagging the latest minor version builds.
-- **RAPIDS 25.08 and older**: CUDA version tags are major.minor (e.g., `cuda12.9`).
+- **25.12 and later**: CUDA version tags are major-only (e.g., `cuda12`, `cuda13`).
+- **25.10**: Both major.minor version tags (e.g., `cuda12.9`, `cuda13.0`) and major version tags (e.g., `cuda12`, `cuda13`). The major version tags are created by retagging the latest minor version builds.
+- **25.08 and older**: CUDA version tags are major.minor (e.g., `cuda12.9`).
 
 There is no `latest` tag.
 

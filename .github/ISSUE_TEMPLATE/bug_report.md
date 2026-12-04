@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Create a bug report to help us improve RAPIDS build scripts
+about: Create a bug report to help us improve NVIDIA CUDA-X Data Science container images
 title: "[BUG]"
 labels: "? - Needs Triage, bug"
 assignees: ''
@@ -17,10 +17,9 @@ Follow this guide http://matthewrocklin.com/blog/work/2018/02/28/minimal-bug-rep
 A clear and concise description of what you expected to happen.
 
 **Environment details (please complete the following information):**
- - Environment location: [Bare-metal, Docker, Cloud(specify cloud provider)]
- - Method of cuDF install: [conda, Docker, or from source]
-   - If method of install is [Docker], provide `docker pull` & `docker run` commands used
- - Please run and attach the output of the `cudf/print_env.sh` script to gather relevant environment details
+ - Environment location: [Bare-metal, Cloud (specify cloud provider), WSL]
+ - Image tag and `docker pull` / `docker run` commands used:
+ - Host OS, Docker version, and `nvidia-smi` output:
 
 
 **Additional context**
