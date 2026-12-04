@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 # Copyright (c) 2024-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
-ARG MINIFORGE_VER=notset
-ARG PYTHON_VER=notset
-ARG RAPIDS_VER=27.02
+ARG MINIFORGE_VER
+ARG PYTHON_VER
+ARG RAPIDS_VER
 
 FROM condaforge/miniforge3:${MINIFORGE_VER} AS cuvs-bench-cpu
-ARG PYTHON_VER=notset
-ARG RAPIDS_VER=27.02
+ARG PYTHON_VER
+ARG RAPIDS_VER
 
 COPY condarc /opt/conda/.condarc
 
@@ -45,8 +45,6 @@ EOF
 # an older conda with newer packages still works well
 # ref: https://github.com/rapidsai/ci-imgs/issues/185
 RUN <<EOF
-rapids-conda-retry update --all -y -n base
-rapids-conda-retry install -y -n base "python=${PYTHON_VER}"
 rapids-conda-retry update --all -y -n base
 PACKAGES_TO_INSTALL=(
   "cuvs-bench-cpu=${RAPIDS_VER}.*"

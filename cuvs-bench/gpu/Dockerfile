@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 # Copyright (c) 2024-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
-ARG CUDA_VER=notset
-ARG LINUX_VER=notset
-ARG MINIFORGE_VER=notset
-ARG PYTHON_VER=notset
-ARG RAPIDS_VER=27.02
+ARG CUDA_VER
+ARG LINUX_VER
+ARG MINIFORGE_VER
+ARG PYTHON_VER
+ARG RAPIDS_VER
 
 # --- begin 'rapidsai/miniforge-cuda' --- #
 FROM condaforge/miniforge3:${MINIFORGE_VER} AS miniforge-upstream
@@ -21,9 +21,9 @@ EOF
 
 FROM nvidia/cuda:${CUDA_VER}-base-${LINUX_VER} AS miniforge-cuda
 
-ARG CUDA_VER=notset
-ARG LINUX_VER=notset
-ARG PYTHON_VER=notset
+ARG CUDA_VER
+ARG LINUX_VER
+ARG PYTHON_VER
 ARG DEBIAN_FRONTEND=noninteractive
 ENV PATH=/opt/conda/bin:$PATH
 ENV PYTHON_VERSION=${PYTHON_VER}
@@ -32,7 +32,7 @@ SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
 # Create a conda group and assign it as root's primary group
 RUN <<EOF
-groupadd conda
+groupadd -g 1001 conda
 usermod -g conda root
 EOF
 
@@ -58,8 +58,8 @@ EOF
 # --- end 'rapidsai/miniforge-cuda' --- #
 
 FROM miniforge-cuda AS cuvs-bench
-ARG CUDA_VER=notset
-ARG RAPIDS_VER=27.02
+ARG CUDA_VER
+ARG RAPIDS_VER
 
 COPY condarc /opt/conda/.condarc
 
@@ -74,9 +74,7 @@ chmod 777 /data
 echo ". /opt/conda/etc/profile.d/conda.sh; conda activate base" >> /etc/bash.bashrc
 EOF
 
-RUN \
-  --mount=type=bind,source=scripts,target=/tmp/build-scripts \
-<<EOF
+RUN <<EOF
 # we need perl temporarily for the remaining benchmark perl scripts
 apt-get update
 PACKAGES_TO_INSTALL=(
@@ -86,9 +84,6 @@ PACKAGES_TO_INSTALL=(
 apt-get install -y --no-install-recommends \
   "${PACKAGES_TO_INSTALL[@]}"
 rm -rf /var/lib/apt/lists/*
-
-# install gha-tools
-/tmp/build-scripts/install-gha-tools
 
 # install cuvs-bench
 rapids-conda-retry update --all -y -n base
