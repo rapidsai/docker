@@ -1,22 +1,22 @@
 # syntax=docker/dockerfile:1
 # Copyright (c) 2024-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
-ARG CUDA_VER=notset
-ARG LINUX_DISTRO=ubuntu
-ARG LINUX_DISTRO_VER=22.04
-ARG LINUX_VER=${LINUX_DISTRO}${LINUX_DISTRO_VER}
-ARG MINIFORGE_VER=notset
-ARG PYTHON_VER=notset
-ARG RAPIDS_VER=27.02
+ARG CUDA_VER
+ARG LINUX_DISTRO
+ARG LINUX_DISTRO_VER
+ARG LINUX_VER
+ARG MINIFORGE_VER
+ARG PYTHON_VER
+ARG RAPIDS_VER
 
 # Gather dependency information
 FROM python:${PYTHON_VER} AS dependencies
-ARG CPU_ARCH=notset
-ARG CUDA_VER=notset
-ARG PYTHON_VER=notset
+ARG CPU_ARCH
+ARG CUDA_VER
+ARG PYTHON_VER
 ARG RAPIDS_BRANCH="main"
-ARG RAPIDS_VER=27.02
-ARG YQ_VER=notset
+ARG RAPIDS_VER
+ARG YQ_VER
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
@@ -58,10 +58,6 @@ rm -rf /var/lib/apt/lists/*
 EOF
 
 # --- begin 'rapidsai/miniforge-cuda' --- #
-ARG CUDA_VER=notset
-ARG LINUX_VER=notset
-ARG PYTHON_VER=notset
-ARG MINIFORGE_VER=notset
 
 FROM condaforge/miniforge3:${MINIFORGE_VER} AS miniforge-upstream
 
@@ -78,9 +74,9 @@ EOF
 
 FROM nvidia/cuda:${CUDA_VER}-base-${LINUX_VER} AS miniforge-cuda
 
-ARG CUDA_VER=notset
-ARG LINUX_VER=notset
-ARG PYTHON_VER=notset
+ARG CUDA_VER
+ARG LINUX_VER
+ARG PYTHON_VER
 ARG DEBIAN_FRONTEND=noninteractive
 ENV PATH=/opt/conda/bin:$PATH
 # ensure conda's files and configuration can be found at runtime even if environment activation was bypassed
@@ -91,14 +87,12 @@ SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
 # Create a conda group and assign it as root's primary group
 RUN <<EOF
-groupadd conda
+groupadd -g 1001 conda
 usermod -g conda root
 EOF
 
 # Ownership & permissions based on https://docs.anaconda.com/anaconda/install/multi-user/#multi-user-anaconda-installation-on-linux
 COPY --from=miniforge-upstream --chown=root:conda --chmod=770 /opt/conda /opt/conda
-
-COPY pinned /opt/conda/conda-meta/pinned
 
 RUN \
   --mount=type=bind,source=scripts,target=/tmp/build-scripts \
@@ -120,15 +114,13 @@ EOF
 
 # Base image
 FROM miniforge-cuda AS base
-ARG CUDA_VER=notset
-ARG PYTHON_VER=notset
-ARG RAPIDS_VER=27.02
+ARG CUDA_VER
+ARG PYTHON_VER
+ARG RAPIDS_VER
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
-RUN \
-  --mount=type=bind,source=scripts,target=/tmp/build-scripts \
-<<EOF
+RUN <<EOF
 # install a few other system packages needed by 'rapidsai/base' users
 apt-get update
 PACKAGES_TO_INSTALL=(
@@ -139,22 +131,10 @@ PACKAGES_TO_INSTALL=(
 apt-get install -y --no-install-recommends \
   "${PACKAGES_TO_INSTALL[@]}"
 
-# install gha-tools
-/tmp/build-scripts/install-gha-tools
-
 rm -rf /var/lib/apt/lists/*
 EOF
 
 RUN useradd -rm -d /home/rapids -s /bin/bash -g conda -u 1001 rapids
-
-### -- CVE-2025-8194 tarfile patch -- ###
-# Adjust Python version path if needed (e.g., 3.9 or 3.11)
-ENV PYTHON_SITE_PKGS=/opt/conda/lib/python${PYTHON_VER}/site-packages
-
-# Download and install the patch
-RUN curl -sSL https://gist.githubusercontent.com/sethmlarson/1716ac5b82b73dbcbf23ad2eff8b33e1/raw/70aedc4e31f4785b537b026f903fafc758fb2c17/cve-2025-8194.py \
-      -o ${PYTHON_SITE_PKGS}/tarfile_patch.py && \
-    echo "import tarfile_patch" > ${PYTHON_SITE_PKGS}/zzz_tar_patch.pth
 
 # USER rapids
 USER 1001
@@ -193,9 +173,9 @@ CMD ["ipython"]
 # Notebooks image
 FROM base AS notebooks
 
-ARG CUDA_VER=notset
-ARG LINUX_DISTRO=notset
-ARG LINUX_DISTRO_VER=notset
+ARG CUDA_VER
+ARG LINUX_DISTRO
+ARG LINUX_DISTRO_VER
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
@@ -250,11 +230,11 @@ LABEL com.nvidia.workbench.application.jupyterlab.webapp.autolaunch="true"
 LABEL com.nvidia.workbench.application.jupyterlab.webapp.port="8888"
 LABEL com.nvidia.workbench.application.jupyterlab.webapp.url-cmd="jupyter lab list | head -n 2 | tail -n 1 | cut -f1 -d' ' | grep -v 'Currently'"
 LABEL com.nvidia.workbench.cuda-version="$CUDA_VER"
-LABEL com.nvidia.workbench.description="RAPIDS with CUDA ${CUDA_VER}"
+LABEL com.nvidia.workbench.description="NVIDIA CUDA-X Data Science with CUDA ${CUDA_VER}"
 LABEL com.nvidia.workbench.entrypoint-script="/home/rapids/entrypoint.sh"
 LABEL com.nvidia.workbench.image-version="27.02.00"
 LABEL com.nvidia.workbench.labels="cuda${CUDA_VER}"
-LABEL com.nvidia.workbench.name="RAPIDS with CUDA ${CUDA_VER}"
+LABEL com.nvidia.workbench.name="NVIDIA CUDA-X Data Science with CUDA ${CUDA_VER}"
 LABEL com.nvidia.workbench.os-distro-release="$LINUX_DISTRO_VER"
 LABEL com.nvidia.workbench.os-distro="$LINUX_DISTRO"
 LABEL com.nvidia.workbench.os="linux"
@@ -263,11 +243,11 @@ LABEL com.nvidia.workbench.package-manager-environment.type="conda"
 LABEL com.nvidia.workbench.package-manager.apt.binary="/usr/bin/apt"
 LABEL com.nvidia.workbench.package-manager.apt.installed-packages=""
 LABEL com.nvidia.workbench.package-manager.conda3.binary="/opt/conda/bin/conda"
-LABEL com.nvidia.workbench.package-manager.conda3.installed-packages="rapids cudf cuml cugraph rmm pylibraft cucim xgboost jupyterlab"
+LABEL com.nvidia.workbench.package-manager.conda3.installed-packages="rapids ipython rapids-cli jupyterlab dask-labextension jupyterlab-nvdashboard"
 LABEL com.nvidia.workbench.package-manager.pip.binary="/opt/conda/bin/pip"
-LABEL com.nvidia.workbench.package-manager.pip.installed-packages="jupyterlab-nvdashboard"
+LABEL com.nvidia.workbench.package-manager.pip.installed-packages=""
 LABEL com.nvidia.workbench.programming-languages="python3"
 LABEL com.nvidia.workbench.schema-version="v2"
-LABEL com.nvidia.workbench.user.gid="1000"
+LABEL com.nvidia.workbench.user.gid="1001"
 LABEL com.nvidia.workbench.user.uid="1001"
 LABEL com.nvidia.workbench.user.username="rapids"
