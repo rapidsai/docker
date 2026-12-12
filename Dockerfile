@@ -156,7 +156,7 @@ PACKAGES_TO_INSTALL=(
   "python=${PYTHON_VER}.*"
   "cuda-version=${CUDA_VER%.*}.*"
   'ipython>=8.37.0'
-  'rapids-cli==0.1.*'
+  'rapids-cli==0.2.*'
 )
 rapids-conda-retry install -y -n base \
   "${PACKAGES_TO_INSTALL[@]}"
