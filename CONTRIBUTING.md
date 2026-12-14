@@ -12,19 +12,14 @@ To build the images locally, you may use the following snippets.
 # one of ('amd64', 'arm64')
 export CPU_ARCH=amd64
 
-# CUDA version in {major}.{minor}.{patch}
-export CUDA_VER=13.0.2
+# CUDA, Python, and Linux versions from the newest CUDA entry in matrix.yaml
+eval "$(
+  ci/compute-matrix.sh \
+    | jq -r '.include | max_by(.CUDA_VER | split(".") | map(tonumber)) | to_entries[] | select(.value | type == "string") | "export \(.key)=\(.value)"'
+)"
 
-# Linux distribution
-export LINUX_DISTRO=ubuntu
-export LINUX_DISTRO_VER=24.04
-export LINUX_VER=ubuntu24.04
-
-# Python version in {major}.{minor}
-export PYTHON_VER=3.14
-
-# RAPIDS version in {major}.{minor}
-export RAPIDS_VER=27.02
+# Version in {major}.{minor}, from the most recent git tag
+export RAPIDS_VER=$(git describe --tags --abbrev=0 | sed -E 's/^v([0-9]+\.[0-9]+).*/\1/')
 
 # rapidsai/base
 docker build $(ci/compute-build-args.sh) \
@@ -33,7 +28,7 @@ docker build $(ci/compute-build-args.sh) \
     -f Dockerfile \
     context/
 
-# rapidsai/cuvs-bench-cpu
+# rapidsai/cuvs-bench
 docker build $(ci/compute-build-args.sh) \
     -t rapidsai/cuvs-bench:local \
     -f ./cuvs-bench/gpu/Dockerfile \
@@ -47,8 +42,8 @@ docker build $(ci/compute-build-args.sh) \
 
 # rapidsai/notebooks
 docker build $(ci/compute-build-args.sh) \
-    --target=base \
-    -t rapidsai/notebooks:notebooks \
+    --target=notebooks \
+    -t rapidsai/notebooks:local \
     -f Dockerfile \
     context/
 ```
