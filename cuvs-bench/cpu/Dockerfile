@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 # Copyright (c) 2024-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
-ARG MINIFORGE_VER
-ARG PYTHON_VER
-ARG RAPIDS_VER
+ARG MINIFORGE_VER=notset
+ARG PYTHON_VER=notset
+ARG RAPIDS_VER=notset
 
 FROM condaforge/miniforge3:${MINIFORGE_VER} AS cuvs-bench-cpu
-ARG PYTHON_VER
-ARG RAPIDS_VER
+ARG PYTHON_VER=notset
+ARG RAPIDS_VER=notset
 
 COPY condarc /opt/conda/.condarc
 

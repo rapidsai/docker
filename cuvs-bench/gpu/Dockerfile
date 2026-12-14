@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 # Copyright (c) 2024-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
-ARG CUDA_VER
-ARG LINUX_VER
-ARG MINIFORGE_VER
-ARG PYTHON_VER
-ARG RAPIDS_VER
+ARG CUDA_VER=notset
+ARG LINUX_VER=notset
+ARG MINIFORGE_VER=notset
+ARG PYTHON_VER=notset
+ARG RAPIDS_VER=notset
 
 # --- begin 'rapidsai/miniforge-cuda' --- #
 FROM condaforge/miniforge3:${MINIFORGE_VER} AS miniforge-upstream
@@ -21,9 +21,9 @@ EOF
 
 FROM nvidia/cuda:${CUDA_VER}-base-${LINUX_VER} AS miniforge-cuda
 
-ARG CUDA_VER
-ARG LINUX_VER
-ARG PYTHON_VER
+ARG CUDA_VER=notset
+ARG LINUX_VER=notset
+ARG PYTHON_VER=notset
 ARG DEBIAN_FRONTEND=noninteractive
 ENV PATH=/opt/conda/bin:$PATH
 ENV PYTHON_VERSION=${PYTHON_VER}
@@ -58,8 +58,8 @@ EOF
 # --- end 'rapidsai/miniforge-cuda' --- #
 
 FROM miniforge-cuda AS cuvs-bench
-ARG CUDA_VER
-ARG RAPIDS_VER
+ARG CUDA_VER=notset
+ARG RAPIDS_VER=notset
 
 COPY condarc /opt/conda/.condarc
 

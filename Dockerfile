@@ -1,22 +1,22 @@
 # syntax=docker/dockerfile:1
 # Copyright (c) 2024-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
-ARG CUDA_VER
-ARG LINUX_DISTRO
-ARG LINUX_DISTRO_VER
-ARG LINUX_VER
-ARG MINIFORGE_VER
-ARG PYTHON_VER
-ARG RAPIDS_VER
+ARG CUDA_VER=notset
+ARG LINUX_DISTRO=notset
+ARG LINUX_DISTRO_VER=notset
+ARG LINUX_VER=notset
+ARG MINIFORGE_VER=notset
+ARG PYTHON_VER=notset
+ARG RAPIDS_VER=notset
 
 # Gather dependency information
 FROM python:${PYTHON_VER} AS dependencies
-ARG CPU_ARCH
-ARG CUDA_VER
-ARG PYTHON_VER
+ARG CPU_ARCH=notset
+ARG CUDA_VER=notset
+ARG PYTHON_VER=notset
 ARG RAPIDS_BRANCH="main"
-ARG RAPIDS_VER
-ARG YQ_VER
+ARG RAPIDS_VER=notset
+ARG YQ_VER=notset
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
@@ -74,9 +74,9 @@ EOF
 
 FROM nvidia/cuda:${CUDA_VER}-base-${LINUX_VER} AS miniforge-cuda
 
-ARG CUDA_VER
-ARG LINUX_VER
-ARG PYTHON_VER
+ARG CUDA_VER=notset
+ARG LINUX_VER=notset
+ARG PYTHON_VER=notset
 ARG DEBIAN_FRONTEND=noninteractive
 ENV PATH=/opt/conda/bin:$PATH
 # ensure conda's files and configuration can be found at runtime even if environment activation was bypassed
@@ -114,9 +114,9 @@ EOF
 
 # Base image
 FROM miniforge-cuda AS base
-ARG CUDA_VER
-ARG PYTHON_VER
-ARG RAPIDS_VER
+ARG CUDA_VER=notset
+ARG PYTHON_VER=notset
+ARG RAPIDS_VER=notset
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
@@ -173,9 +173,9 @@ CMD ["ipython"]
 # Notebooks image
 FROM base AS notebooks
 
-ARG CUDA_VER
-ARG LINUX_DISTRO
-ARG LINUX_DISTRO_VER
+ARG CUDA_VER=notset
+ARG LINUX_DISTRO=notset
+ARG LINUX_DISTRO_VER=notset
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
