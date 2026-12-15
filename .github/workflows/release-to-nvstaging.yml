@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       RAPIDS_VER:
-        description: 'RAPIDS version'
+        description: 'RAPIDS version (YY.MM; a leading v and a .PP patch component are stripped)'
         required: true
 
 jobs:
@@ -16,11 +16,18 @@ jobs:
       contents: read
     outputs:
       matrix: ${{ steps.generate-matrix.outputs.matrix }}
+      rapids_ver: ${{ steps.normalize-version.outputs.rapids_ver }}
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+
+      - name: Normalize RAPIDS version
+        id: normalize-version
+        env:
+          RAPIDS_VER: ${{ inputs.RAPIDS_VER }}
+        run: ci/normalize-rapids-version.sh "${RAPIDS_VER}"
 
       - name: Compute matrix
         id: generate-matrix
@@ -60,7 +67,7 @@ jobs:
         env:
           CUDA_VER: ${{ matrix.CUDA_VER }}
           PYTHON_VER: ${{ matrix.PYTHON_VER }}
-          RAPIDS_VER: ${{ inputs.RAPIDS_VER }}
+          RAPIDS_VER: ${{ needs.compute-matrix.outputs.rapids_ver }}
         run: |
           #!/bin/bash
           set -e
