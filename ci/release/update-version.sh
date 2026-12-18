@@ -90,18 +90,11 @@ function sed_runner() {
     sed -i.bak ''"$1"'' $2 && rm -f ${2}.bak
 }
 
-find . -name Dockerfile -print0 | while IFS= read -r -d '' FILE; do
-  sed_runner "s/ARG RAPIDS_VER=.*/ARG RAPIDS_VER=${NEXT_SHORT_TAG}/g" "${FILE}"
-done
-
 sed_runner "s/com\.nvidia\.workbench\.image-version=.*/com.nvidia.workbench.image-version=\"${NEXT_FULL_TAG}\"/g" Dockerfile
 
 # Dockerfile RAPIDS_BRANCH
 sed_runner "s|ARG RAPIDS_BRANCH=\"release/[0-9]\+\.[0-9]\+\"|ARG RAPIDS_BRANCH=\"${RAPIDS_BRANCH_NAME}\"|g" Dockerfile
 sed_runner "s|ARG RAPIDS_BRANCH=\"main\"|ARG RAPIDS_BRANCH=\"${RAPIDS_BRANCH_NAME}\"|g" Dockerfile
-
-# docs
-sed_runner "s|^export RAPIDS_VER=.*$|export RAPIDS_VER=${NEXT_SHORT_TAG}|" CONTRIBUTING.md
 
 # CI files
 for FILE in .github/workflows/*.yaml .github/workflows/*.yml; do

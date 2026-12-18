@@ -1,15 +1,15 @@
-# Copyright (c) 2023-2025, NVIDIA CORPORATION.
+# Copyright (c) 2023-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
 def compute_arch($x):
   $x + {ARCHES: ["amd64", "arm64"]};
 
 def compute_ubuntu_version($x):
   if
-    $x.CUDA_VER >= "12.5" # Ubuntu 24.04 nvidia/cuda images were added starting with CUDA 12.5
+    ($x.CUDA_VER | split(".") | map(tonumber)) >= [13, 3] # Ubuntu 26.04 nvidia/cuda images were added starting with CUDA 13.3
   then
-    ["ubuntu", "24.04"]
+    ["ubuntu", "26.04"]
   else
-    ["ubuntu", "22.04"]
+    ["ubuntu", "24.04"]
   end |
   $x + {LINUX_VER: (.[0]+.[1]), LINUX_DISTRO: .[0], LINUX_DISTRO_VER: .[1]};
 

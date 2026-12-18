@@ -13,7 +13,7 @@ There are two image types:
 
 # Running the Containers
 
-For complete details, refer to the cuVS documentation: https://docs.rapids.ai/api/cuvs/nightly/cuvs_bench/#installing-the-benchmarks
+For complete details, refer to the cuVS documentation: https://docs.nvidia.com/cuvs/user-guide/benchmarking-guide/cu-vs-bench-tool/installation#docker
 
 We provide images for GPU enabled systems, as well as systems without a GPU. The following images are available:
 
@@ -33,7 +33,7 @@ For GPU systems, where $DATA_FOLDER is a local folder where you want datasets st
 ```bash
 export DATA_FOLDER=path/to/store/results/and/data
 docker run --gpus all --rm -it \
-    -v $DATA_FOLDER:/home/rapids/benchmarks \
+    -v $DATA_FOLDER:/data/benchmarks \
     -u $(id -u) \
     rapidsai/cuvs-bench:27.02a-cuda13 \
     "--dataset deep-image-96-angular" \
@@ -46,8 +46,8 @@ Where:
 
 - `DATA_FOLDER=path/to/store/results/and/data`: Results and datasets will be written to this host folder.
 - `-u $(id -u)`: This flag allows the container to use the host user for permissions
-- `rapidsai/cuvs-bench:27.02a-cuda13`: Image to use, `cuvs-bench`, cuVS version, CUDA version, and Python version.
-- "--dataset deep-image-96-angular": Dataset name(s). See https://docs.rapids.ai/api/cuvs/nightly/cuvs_bench for more details.
+- `rapidsai/cuvs-bench:27.02a-cuda13`: Image to use, `cuvs-bench`, cuVS version, and CUDA major version.
+- "--dataset deep-image-96-angular": Dataset name(s). See https://docs.nvidia.com/cuvs/user-guide/benchmarking-guide/cu-vs-bench-tool/datasets for more details.
 - "--normalize": Whether to normalize the dataset, leave string empty ("") to not normalize.
 - "--algorithms cuvs_cagra": What algorithm(s) to use as a ; separated list, as well as any other argument to pass to `cuvs_bench.run`.
 - Last line, (""): optional arguments to pass to `cuvs_bench.plot`, pass an empty string if no parameters to plot are needed.
@@ -56,13 +56,13 @@ For CPU systems the same interface applies, except for not needing the gpus argu
 
 ```bash
 export DATA_FOLDER=path/to/store/results/and/data
-docker run  all --rm -it \
-    -v $DATA_FOLDER:/home/rapids/benchmarks \
+docker run --rm -it \
+    -v $DATA_FOLDER:/data/benchmarks \
     -u $(id -u) \
     rapidsai/cuvs-bench-cpu:27.02a \
      "--dataset deep-image-96-angular" \
      "--normalize" \
-     "--algorithms cuvs_cagra" \
+     "--algorithms hnswlib" \
      ""
 ```
 
@@ -71,10 +71,10 @@ docker run  all --rm -it \
 ```bash
 export DATA_FOLDER=path/to/store/results/and/data
 docker run --gpus all --rm -it \
-    -v $DATA_FOLDER:/home/rapids/benchmarks \
+    -v $DATA_FOLDER:/data/benchmarks \
     -u $(id -u) \
-    rapidsai/cuvs-bench:27.02a-cuda13 \
-    --entrypoint /bin/bash
+    --entrypoint /bin/bash \
+    rapidsai/cuvs-bench:27.02a-cuda13
 ```
 
 This will drop you into a command line in the container, with cuVS and the `cuvs_bench` python package ready to use:
