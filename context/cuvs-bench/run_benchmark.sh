@@ -36,12 +36,12 @@ python -m cuvs_bench.run  ${DATASET_ARG} --dataset-path /data/benchmarks/dataset
 python -m cuvs_bench.run  ${DATASET_ARG} --dataset-path /data/benchmarks/datasets --data-export
 
 # Extract the algorithms from the run command to use in the plot command
-ALGOS=$(grep -oP "algorithms\s+\K(\w+,?\w+)" <<< "$RUN_ARGS")
-if [[ "$ALGOS" != "" ]]; then
-    ALGOS="--algorithms $ALGOS"
+ALGOS=()
+if [[ "$RUN_ARGS" =~ (^|[[:space:]])--algorithms[[:space:]]+([^[:space:]]+) ]]; then
+    ALGOS=(--algorithms "${BASH_REMATCH[2]}")
 fi
 
 # (4) plot results
 mkdir -p /data/benchmarks/datasets/result
 cd /data/benchmarks/datasets/result
-python -m cuvs_bench.plot  ${DATASET_ARG} ${ALGOS} ${PLOT_ARGS} --dataset-path /data/benchmarks/datasets --build --search
+python -m cuvs_bench.plot  ${DATASET_ARG} "${ALGOS[@]}" ${PLOT_ARGS} --dataset-path /data/benchmarks/datasets --build --search
