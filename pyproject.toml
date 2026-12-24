@@ -40,3 +40,7 @@ select = [
     # flake8-bandit
     "S",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest uses bare assert statements
+"tests/**/*.py" = ["S101"]
